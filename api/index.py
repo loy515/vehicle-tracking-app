@@ -1,9 +1,14 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for
 import tracking_engine
 import gemini_client
 import json
 
-app = Flask(__name__)
+# Vercel-specific configuration to locate the templates and static folders
+template_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'templates'))
+static_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'static'))
+
+app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
 
 @app.route('/')
 def index():
@@ -20,13 +25,12 @@ def track_shipment():
     shipment_data = tracking_engine.get_shipment_details(shipment_id)
     
     if shipment_data:
-        # Use Gemini to get a structured address for the new UI
         verified_address = gemini_client.get_verified_address(shipment_data.get('RecipientAddress', ''))
         
         return render_template(
             'tracking_result.html',
             shipment=shipment_data,
-            shipment_json=json.dumps(shipment_data), # For JavaScript map
+            shipment_json=json.dumps(shipment_data),
             verified_address=verified_address,
             api_key=gemini_client.get_google_maps_api_key()
         )
@@ -38,6 +42,3 @@ def track_shipment():
 def update_location_form(shipment_id):
     shipment = tracking_engine.get_shipment_details(shipment_id)
     return render_template('update_form.html', shipment=shipment) if shipment else redirect(url_for('index'))
-
-if __name__ == '__main__':
-    app.run(debug=True)
