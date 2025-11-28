@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Location for {{ shipment.ShipmentID }}</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+</head>
+<body>
+    <header>
+        <h1>Update Location: {{ shipment.ShipmentID }}</h1>
+        <p>For Facility Staff Use</p>
+    </header>
+
+    <main>
+        <form action="/save_update" method="post">
+            <input type="hidden" name="shipment_id" value="{{ shipment.ShipmentID }}">
+            <p>
+                <label for="city">New Location City</label>
+                <input type="text" id="city" name="city" required>
+            </p>
+            <p>
+                <label for="latitude">New Latitude</label>
+                <input type="text" id="latitude" name="latitude" placeholder="e.g., 40.7128" required>
+            </p>
+            <p>
+                <label for="longitude">New Longitude</label>
+                <input type="text" id="longitude" name="longitude" placeholder="e.g., -74.0060" required>
+            </p>
+            <p>
+                <label for="status">New Status</label>
+                <select id="status" name="status">
+                    <option>In Transit</option>
+                    <option>Arrived at Facility</option>
+                    <option>Departed Facility</option>
+                    <option>Out for Delivery</option>
+                    <option>On Hold</option>
+                </select>
+            </p>
+            <button type="submit">Save Update</button>
+        </form>
+    </main>
+</body>
+</html>

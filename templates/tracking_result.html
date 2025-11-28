@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking: {{ shipment.ShipmentID }}</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        #map { height: 400px; width: 100%; margin-top: 1rem; border-radius: 8px; }
+        .section-header { cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #e5e7eb; padding: 1rem; border-radius: 8px; margin-top: 1.5rem; transition: background-color 0.2s; }
+        .section-header:hover { background-color: #d1d5db; }
+        .section-header h3 { margin: 0; font-size: 1.1rem; }
+        .arrow { transition: transform 0.3s; font-size: 1.2rem; font-weight: bold; }
+        .arrow.active { transform: rotate(180deg); }
+        .section-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background-color: #ffffff; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px; }
+        
+        /* Professional Address Box Styles from Reference Image */
+        .address-box { padding: 1.5rem; }
+        .address-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        .address-field { background: #f8f9fa; padding: 1rem; border-radius: 6px; border-left: 4px solid #3b82f6; }
+        .address-field label { display: block; font-size: 0.8rem; color: #6b7280; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .address-field div { font-size: 1.05rem; color: #1f2937; font-weight: 500; }
+        .address-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; }
+        .verification-badge { margin-top: 1rem; padding: 0.75rem; background: #ecfdf5; border-radius: 6px; display: flex; align-items: center; gap: 0.5rem; color: #059669; font-weight: 600; }
+        
+        @media (max-width: 768px) {
+            .address-grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tracking Details: {{ shipment.ShipmentID }}</h1>
+        <p><a href="/">← Search Again</a></p>
+    </header>
+
+    <main>
+        <h3>Current Status</h3>
+        <p><strong>Status:</strong> <span style="font-weight: bold; color: {% if shipment.Status == 'Hold' %}#dc3545{% else %}#28a745{% endif %};">{{ shipment.Status }}</span></p>
+        <p><strong>Package Location:</strong> {{ shipment.CurrentLocation_City }}</p>
+        {% if shipment.HoldStatus == 'True' or shipment.HoldStatus == 'TRUE' %}
+            <p style="color: #dc3545;"><strong>Reason for Hold:</strong> {{ shipment.HoldReason }}</p>
+        {% endif %}
+        <hr>
+
+        <h3>Live Location Map</h3>
+        <div id="map"></div>
+        
+        <!-- Collapsible Shipment Info Section -->
+        <div class="collapsible-section">
+            <div class="section-header" onclick="toggleSection('shipment-info')">
+                <h3>📋 Shipment Information</h3>
+                <span class="arrow" id="shipment-info-arrow">▼</span>
+            </div>
+            <div id="shipment-info" class="section-content">
+                <div style="padding: 1.5rem;">
+                    <p><strong>Sender:</strong> {{ shipment.Sender }}</p>
+                    <p><strong>Recipient:</strong> {{ shipment.Recipient }}</p>
+                    <p><strong>Estimated Delivery:</strong> {{ shipment.ETD }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collapsible Destination Address Section -->
+        <div class="collapsible-section">
+            <div class="section-header" onclick="toggleSection('destination-address')">
+                <h3>📍 Destination Address</h3>
+                <span class="arrow" id="destination-address-arrow">▼</span>
+            </div>
+            <div id="destination-address" class="section-content">
+                <div class="address-box">
+                    <div class="address-grid">
+                        <div class="address-field">
+                            <label>Street Address</label>
+                            <div>{{ verified_address.street_address }}</div>
+                        </div>
+                        <div class="address-grid-3">
+                            <div class="address-field">
+                                <label>City</label>
+                                <div>{{ verified_address.city }}</div>
+                            </div>
+                            <div class="address-field">
+                                <label>State</label>
+                                <div>{{ verified_address.state }}</div>
+                            </div>
+                            <div class="address-field">
+                                <label>ZIP Code</label>
+                                <div>{{ verified_address.zip_code }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="verification-badge">
+                        <span>✓</span>
+                        <span>Address Verified </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        window.SHIPMENT_DATA = {{ shipment_json|safe }};
+        function toggleSection(sectionId) {
+            const content = document.getElementById(sectionId);
+            const arrow = document.getElementById(sectionId + '-arrow');
+            if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                content.style.maxHeight = '0px';
+                arrow.classList.remove('active');
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                arrow.classList.add('active');
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script async src="https://maps.googleapis.com/maps/api/js?key={{ api_key }}&callback=initApp"></script>
+</body>
+</html>
